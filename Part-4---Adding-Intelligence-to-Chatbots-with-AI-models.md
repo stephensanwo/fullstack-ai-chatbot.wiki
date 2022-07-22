@@ -19,6 +19,7 @@ export HUGGINFACE_INFERENCE_TOKEN=<HUGGINGFACE ACCESS TOKEN>
 export MODEL_URL=https://api-inference.huggingface.co/models/EleutherAI/gpt-j-6B
 
 ```
+
 Next, in `worker.src` create a folder named `model` then add a file `gptj.py` then add the GPT class below:
 
 ```py
@@ -61,8 +62,6 @@ The `GPT` class is initialized with the huggingface model `url`, authentication 
 
 Finally, we test this by running the query method on an instance of the GPT class directly. In the terminal, run `python src/model/gptj.py`, and you should get a response like this (Your response will certainly be different from this):
 
-![GPT Response](/Users/stephensanwo/Documents/fullstack-ai-chatbot/docs/images/Screenshot 2022-07-17 at 15.47.09.png)
-
 ```bash
 [{'generated_text': ' (AI) could solve all the problems on this planet? I am of the opinion that in the short term artificial intelligence is much better than human beings, but in the long and distant future human beings will surpass artificial intelligence.\n\nIn the distant'}]
 ```
@@ -101,22 +100,21 @@ if __name__ == "__main__":
     GPT().query("Will artificial intelligence help humanity conquer the universe?")
 
 ```
-We updated the input with a string literal `f"Human: {input} Bot:"` The human input is placed in the string and the Bot provides a response. This input format turns the GPT-J6B into a conversational model. Other changes you may notice include 
+
+We updated the input with a string literal `f"Human: {input} Bot:"` The human input is placed in the string and the Bot provides a response. This input format turns the GPT-J6B into a conversational model. Other changes you may notice include
 
 - use_cache: you can make this False if you want the model to create a new response when the input is the same. I suggest leaving this as True in production to prevent exhausting your free tokens if a user just keeps spamming the bot with the same message, as using cache does not actually load a new response from the model.
 - return_full_text: is False, as we do not need to return the input, we already have it. When we get a response, we strip the "Bot:" and leading/trailing spaces from the response and return just the response text
 
-
 ### Simulating short-term memory for the AI model
 
-For every new input we send to the model, there is no way for the model to remember the conversation history. This is important if we want to hold context in the conversation. However, remember that as the number of tokens we send to the model increases, the processing gets more expensive, and the response time is also longer. Thus we will need to find a way to retrieve short-term history and send it to the model. We will however also need to figure out a sweet spot - how much historical data do we want to retrieve and send to the model? 
+For every new input we send to the model, there is no way for the model to remember the conversation history. This is important if we want to hold context in the conversation. However, remember that as the number of tokens we send to the model increases, the processing gets more expensive, and the response time is also longer. Thus we will need to find a way to retrieve short-term history and send it to the model. We will however also need to figure out a sweet spot - how much historical data do we want to retrieve and send to the model?
 
 To handle chat history, we need to fall back to our JSON database, use the `token` to get the last chat data, and then when we get the response, append the response to the JSON database.
 
 Update `worker.src.redis.config.py` to include the `create_rejson_connection` method. Also, update the .env file with the authentication data, and ensure rejson is installed
 
 Your `worker.src.redis.config.py` should look like this
-
 
 ```py
 
@@ -183,7 +181,7 @@ class Cache:
 
 ```
 
-The cache is initialized with a rejson client, and the method `get_chat_history` takes in a token, to get the chat history for that token, from Redis. Ensure you import the Path object from rejson. 
+The cache is initialized with a rejson client, and the method `get_chat_history` takes in a token, to get the chat history for that token, from Redis. Ensure you import the Path object from rejson.
 
 Next, update the `worker.main.py` with the code below:
 
@@ -205,11 +203,13 @@ if __name__ == "__main__":
 
 
 ```
+
 I have hard-coded a sample token created from previous tests in postman. If you don't have a token created, just send a new request to `/token` and copy the token, then run `python main.py` in the terminal. You should see the data in the terminal like so:
 
 ```bash
 {'token': '18196e23-763b-4808-ae84-064348a0daff', 'messages': [], 'name': 'Stephen', 'session_start': '2022-07-16 13:20:01.092109'}
 ```
+
 Next, we need to add an `add_message_to_cache` method to our `Cache` class that adds messages to Redis for a specific token.
 
 ```py
@@ -219,6 +219,7 @@ Next, we need to add an `add_message_to_cache` method to our `Cache` class that 
           str(token), Path('.messages'), message_data)
 
 ```
+
 The `jsonarrappend` method provided by rejson appends the new message to the message array. Note that to access the message array, we need to provide `.messages` as an argument to the Path. If your message data has a different/nested structure, just provide the path to the array you want to append the new data to.
 
 To test this method, update the main function in the main.py file with the code below:
@@ -260,6 +261,7 @@ Update the `add_message_to_cache` method in the Cache class like so:
           str(token), Path('.messages'), message_data)
 
 ```
+
 Then update the main function in main.py in the worker directory, and run `python main.py` to see the new results in the Redis database
 
 ```py
@@ -277,7 +279,7 @@ async def main():
 
 ```
 
-Next, we need to update the main function to add new messages to the cache, read the previous 4 messages from the cache, and then make an API call to the model using the query method, with a payload consisting of a composite string of the last 4 messages. You can always tune the number of message history you want to extract, but I think 4 messages is a pretty good number for a demo. 
+Next, we need to update the main function to add new messages to the cache, read the previous 4 messages from the cache, and then make an API call to the model using the query method, with a payload consisting of a composite string of the last 4 messages. You can always tune the number of message history you want to extract, but I think 4 messages is a pretty good number for a demo.
 
 In `worker.src`, create a new folder schema, create a new file named `chat.py` and paste our message schema in chat.py like so:
 
@@ -299,7 +301,7 @@ Next, update the main.py file like below
 
 ```py
 async def main():
-  
+
     json_client = redis.create_rejson_connection()
 
     await Cache(json_client).add_message_to_cache(token="18196e23-763b-4808-ae84-064348a0daff", source="human", message_data={
@@ -332,9 +334,7 @@ In the code above, we add a new message data to the cache (This message will ult
 
 Next, run `python main.py` a couple of times, changing the human message and id as desired with each run, you should have a full conversation input and output with the model. Open Redis Insight and you should have something similar to this below:
 
-
-![Conversational Chat](/Users/stephensanwo/Documents/fullstack-ai-chatbot/docs/images/conversation-chat.png)
-
+![Conversational Chat](docs/images/conversation-chat.png)
 
 ### Stream Consumer and real-time data pull from the message queue
 
@@ -642,26 +642,23 @@ async def refresh_token(request: Request, token: str):
 
 Now, when we send a GET request to the `/refresh_token` endpoint with any token, the endpoint will fetch the data from the redis database. If the token has not timed out, the data will be sent to the user, or a 400 response will be sent if the token is not found.
 
-
 ### Testing the Chat with multiple clients in Postman
 
 Finally, we will test the chat system by creating multiple chat sessions in Postman, connecting multiple clients in Postman, and chatting with the bot on the clients. lastly, we will try to get the chat history for the clients and hopefully get a proper response.
 
-![Video](/Users/stephensanwo/Documents/fullstack-ai-chatbot/docs/images/chat.mov)
-
+![Video](docs/images/chat.mov)
 
 ### Recap
 
-As a quick recap on what we have achieved with our chat system, the chat client creates a token for each chat session with a client, this token is used to identify each client, and each message sent by clients connected to or web server is queued in a Redis channel (message_chanel), identified by the token. 
+As a quick recap on what we have achieved with our chat system, the chat client creates a token for each chat session with a client, this token is used to identify each client, and each message sent by clients connected to or web server is queued in a Redis channel (message_chanel), identified by the token.
 
-Our worker environment reads from this channel, does not have any clue who the client is, except a unique token, and uses the message in the queue to send requests to the huggingface inference API. 
+Our worker environment reads from this channel, does not have any clue who the client is, except a unique token, and uses the message in the queue to send requests to the huggingface inference API.
 
-When it gets a response, the response is added to a response channel and the chat history is updated. The client listening to the response_channel immediately sends the response to the client once it received a response with its token. 
+When it gets a response, the response is added to a response channel and the chat history is updated. The client listening to the response_channel immediately sends the response to the client once it received a response with its token.
 
 If the socket is still open, this response is sent, if the socket is close, we are certain that the response is preserved because the response is added to the chat history. This history can be obtained by the client, even if a page refresh happens or in event of a lost connection.
 
 Congratulations on getting it this far. You have been able to build a working chat system. In follow-up articles, We will focus on building a chat user interface for the client, creating unit and functional tests, fine-tuning our worker environment for faster response time with WebSockets and asynchronous requests, and ultimately deploying our chat application on AWS
-
 
 Need help getting started with Redis? Try the following links:
 

@@ -10,7 +10,7 @@ Our application currently does not store any state, there is no way to identify 
 
 Redis is an open source in-memory data store used as a database, cache, message broker, and streaming engine. It supports several data structures and is a perfect solution for distributed applications with real-time capabilities. **Redis Enterprise Cloud** is a fully managed cloud service provided by Redis that helps us deploy Redis clusters at an infinite scale without worrying about infrastructure. We will be using a free Redis Enterprise Cloud instance for this tutorial, you can [Get started with Redis Cloud for free here](https://redis.com/try-free/?utm_campaign=write_for_redis) and follow [This tutorial to set up a Redis database and Redis Insight, a GUI to interact with Redis](https://developer.redis.com/create/rediscloud/)
 
-Once you have set up your Redis database, create a new folder in the project root (Outside the server folder) named `worker`. We will isolate our worker environment from the web server so that when the client sends a message to our WebSocket, the web server does not have to handle the request to the third-party service, and resources can be freed up for other users. The background communication with the inference API is handled by this worker service, through Redis. 
+Once you have set up your Redis database, create a new folder in the project root (Outside the server folder) named `worker`. We will isolate our worker environment from the web server so that when the client sends a message to our WebSocket, the web server does not have to handle the request to the third-party service, and resources can be freed up for other users. The background communication with the inference API is handled by this worker service, through Redis.
 
 Requests from all the connected clients are appended to the message queue (producer), while the worker consumes the messages, sends off the requests to the inference API, and appends the response to a response queue. Once the API receives a response, it sends it back to the client. During the trip between the producer and the consumer, the client can send multiple messages, and these messages will be queued up and responded to in order. Ideally, we could have this worker running on a completely different server, in its own environment, but for now, we will create its own python environment on our local machine.
 
@@ -58,7 +58,7 @@ class Redis():
         return self.connection
 ```
 
-We create a Redis object and initialize the required parameters from the environment variables, then we create an asynchronous method `create_connection` to create a Redis connection and return the connection pool obtained from the `aioredis` method `from_url`. 
+We create a Redis object and initialize the required parameters from the environment variables, then we create an asynchronous method `create_connection` to create a Redis connection and return the connection pool obtained from the `aioredis` method `from_url`.
 
 Next, we test the Redis connection in main.py by running the code below. This will create a new Redis connection pool, set a simple key "key" and assign a string "value" to it
 
@@ -80,7 +80,7 @@ if __name__ == "__main__":
 
 Now open Redis Insight (if you followed the tutorial to download and install it) You should see something like this
 
-![Redis Insight Test](/Users/stephensanwo/Documents/fullstack-ai-chatbot/docs/images/redis-insight-test.png)
+![Redis Insight Test](docs/images/redis-insight-test.png)
 
 ### Working with Redis Streams
 
@@ -175,11 +175,11 @@ async def websocket_endpoint(websocket: WebSocket, token: str = Depends(get_toke
 
 Next, in postman, create a connection, and send any message number of messages `Hello`. You should have the stream messages printed to the terminal like below:
 
-![Terminal Channel Messages Test](/Users/stephensanwo/Documents/fullstack-ai-chatbot/docs/images/terminal-channel-messages-test.png)
+![Terminal Channel Messages Test](docs/images/terminal-channel-messages-test.png)
 
 In Redis Insight, you will see a new `mesage_channel` created and a time-stamped queue filled with the messages sent from the client. This timestamped queue is important to preserve the order of the messages.
 
-![Redis Insight Channel](/Users/stephensanwo/Documents/fullstack-ai-chatbot/docs/images/redis-insight-channel.png)
+![Redis Insight Channel](docs/images/redis-insight-channel.png)
 
 ### Modelling the Chat data
 
@@ -207,6 +207,7 @@ class Chat(BaseModel):
     session_start = str(datetime.now())
 
 ```
+
 We are using Pydantic's `BaseModel` class to model the chat data. The `Chat` class will hold data about a single Chat session and will store the token, name of the user and an automatically generated timestamp for the chat session start time, using `datetime.now()` The messages sent and received within this chat session are stored with a `Message` class which creates a chat id on the fly using `uuid4`. The only data we need to provide when initializing this `Message` class is the message text.
 
 ### Working with Redis JSON
@@ -279,12 +280,12 @@ async def token_generator(name: str, request: Request):
     return chat_session.dict()
 
 ```
-*NOTE: Because this is a demo app, I do not want to store the chat data in Redis for too long, so I have added a 60-minute time out on the token using the aioredis client (rejson does not implement timeouts). This means that after 60 minutes, the chat session data will be lost, this is necessary because we are not authenticating users, and we want to dump the chat data after a defined period. This step is optional, and you don't have to include it.*
+
+_NOTE: Because this is a demo app, I do not want to store the chat data in Redis for too long, so I have added a 60-minute time out on the token using the aioredis client (rejson does not implement timeouts). This means that after 60 minutes, the chat session data will be lost, this is necessary because we are not authenticating users, and we want to dump the chat data after a defined period. This step is optional, and you don't have to include it._
 
 Next, in postman, when you send a POST request to create a new token, you will get a structured response like the one below. You can also check Redis Insight to see your chat data stored with the token as a JSON key and the data as a value.
 
-![Token Generator Updated](/Users/stephensanwo/Documents/fullstack-ai-chatbot/docs/images/token-generator-updated.png)
-
+![Token Generator Updated](docs/images/token-generator-updated.png)
 
 ### Updating the Token Dependency
 
@@ -314,8 +315,7 @@ async def get_token(
 
 To test the dependency, connect to the chat session with the random token we have been using, and you should get a 403 error (Note that you have to manually delete the token in Redis Insight). Now copy the token generated when you sent the post request to the `/token` endpoint (or create a new request) and paste it as the value to the token query parameter required by the `/chat` WebSocket, then connect. You should get a successful connection.
 
-![Chat Session with Token](/Users/stephensanwo/Documents/fullstack-ai-chatbot/docs/images/chat-session-with-token.png)
-
+![Chat Session with Token](docs/images/chat-session-with-token.png)
 
 Bringing it all together, your chat.py should look like the below. Well done on reaching it this far, in the next section, we will focus on communicating with the AI model, and handling the data transfer between client, server, worker and the external API.
 
