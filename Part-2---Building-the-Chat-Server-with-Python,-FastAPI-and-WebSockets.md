@@ -50,7 +50,7 @@ Further, we create a simple test route to test the API. The test route will retu
 
 Finally, run the server in the terminal with `python main.py`, once you see `Application startup complete` in the terminal, navigate to the URL [http://localhost:3500/test](http://localhost:3500/test) on your browser, and you should get a web page like this:
 
-![Test page](docs/images/test-page.png)
+![Test page](https://github.com/stephensanwo/fullstack-ai-chatbot/blob/master/docs/images/test-page.png)
 
 ### Adding routes to the API
 
@@ -159,7 +159,7 @@ In the code above, the client provides their name, which is required, we do a qu
 
 Because we will be testing a WebSocket endpoint, we need to use a tool like [Postman](https://www.postman.com) that allows this, as the default swagger docs on FastAPI does not support WebSockets. In postman, create a collection for your development environment and send a POST request to `localhost:3500/token` specifying the name as a query parameter and passing it a value. You should get a response as shown below
 
-![token-generator-postman](docs/images/token-generator-postman.png)
+![token-generator-postman](https://github.com/stephensanwo/fullstack-ai-chatbot/blob/master/docs/images/token-generator-postman.png)
 
 ### Websockets and Connection Manager
 
@@ -214,7 +214,7 @@ In the `websocket_endpoint` function, which takes a WebSocket, we add the new we
 
 In postman, we can test this endpoint by creating a new WebSocket request, and connecting to the WebSocket endpoint `localhost:3500/chat`. When you click connect, the Messages pane will show that the API client is connected to the URL, and a socket is open. To test this, send a message "Hello Bot" to the chat server, and you should get an immediate test response "Response: Simulating response from the GPT service" as shown below:
 
-![Chat Server in Postman](docs/images/postman-chat-test.png)
+![Chat Server in Postman](https://github.com/stephensanwo/fullstack-ai-chatbot/blob/master/docs/images/postman-chat-test.png)
 
 ### Dependency Injection in FastAPI
 
@@ -258,7 +258,7 @@ async def websocket_endpoint(websocket: WebSocket, token: str = Depends(get_toke
 
 Now when you try to connect to the `/chat` endpoint is postman, you will get a 403 error. Provide a token as query parameter and provide any value to the token, for now, then you should be able to connect like before, only now the connection requires a token.
 
-![Chat Server with Token Postman](docs/images/postman-chat-test-token.png)
+![Chat Server with Token Postman](https://github.com/stephensanwo/fullstack-ai-chatbot/blob/master/docs/images/postman-chat-test-token.png)
 
 Congratulations on getting this far! your `chat.py` file should now look like this
 

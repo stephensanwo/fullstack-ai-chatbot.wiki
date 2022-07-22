@@ -80,7 +80,7 @@ if __name__ == "__main__":
 
 Now open Redis Insight (if you followed the tutorial to download and install it) You should see something like this
 
-![Redis Insight Test](docs/images/redis-insight-test.png)
+![Redis Insight Test](https://github.com/stephensanwo/fullstack-ai-chatbot/blob/master/docs/images/redis-insight-test.png)
 
 ### Working with Redis Streams
 
@@ -175,11 +175,11 @@ async def websocket_endpoint(websocket: WebSocket, token: str = Depends(get_toke
 
 Next, in postman, create a connection, and send any message number of messages `Hello`. You should have the stream messages printed to the terminal like below:
 
-![Terminal Channel Messages Test](docs/images/terminal-channel-messages-test.png)
+![Terminal Channel Messages Test](https://github.com/stephensanwo/fullstack-ai-chatbot/blob/master/docs/images/terminal-channel-messages-test.png)
 
 In Redis Insight, you will see a new `mesage_channel` created and a time-stamped queue filled with the messages sent from the client. This timestamped queue is important to preserve the order of the messages.
 
-![Redis Insight Channel](docs/images/redis-insight-channel.png)
+![Redis Insight Channel](https://github.com/stephensanwo/fullstack-ai-chatbot/blob/master/docs/images/redis-insight-channel.png)
 
 ### Modelling the Chat data
 
@@ -285,7 +285,7 @@ _NOTE: Because this is a demo app, I do not want to store the chat data in Redis
 
 Next, in postman, when you send a POST request to create a new token, you will get a structured response like the one below. You can also check Redis Insight to see your chat data stored with the token as a JSON key and the data as a value.
 
-![Token Generator Updated](docs/images/token-generator-updated.png)
+![Token Generator Updated](https://github.com/stephensanwo/fullstack-ai-chatbot/blob/master/docs/images/token-generator-updated.png)
 
 ### Updating the Token Dependency
 
@@ -315,7 +315,7 @@ async def get_token(
 
 To test the dependency, connect to the chat session with the random token we have been using, and you should get a 403 error (Note that you have to manually delete the token in Redis Insight). Now copy the token generated when you sent the post request to the `/token` endpoint (or create a new request) and paste it as the value to the token query parameter required by the `/chat` WebSocket, then connect. You should get a successful connection.
 
-![Chat Session with Token](docs/images/chat-session-with-token.png)
+![Chat Session with Token](https://github.com/stephensanwo/fullstack-ai-chatbot/blob/master/docs/images/chat-session-with-token.png)
 
 Bringing it all together, your chat.py should look like the below. Well done on reaching it this far, in the next section, we will focus on communicating with the AI model, and handling the data transfer between client, server, worker and the external API.
 

@@ -18,7 +18,7 @@ _This is an intermediate full stack software development project requiring some 
 
 Sketching out a solution architecture gives you a high-level overview of your application, the tools you intend to use, and how the components will communicate with each other. I have drawn up a simple architecture below using [draw.io](http://draw.io)
 
-![full-stack-chatbot-architecture.svg](docs/full-stack-chatbot-architecture.drawio.svg)
+![full-stack-chatbot-architecture.svg](https://github.com/stephensanwo/fullstack-ai-chatbot/blob/master/docs/full-stack-chatbot-architecture.drawio.svg)
 
 1. **Client/User Interface**: We will use React version 18 to build the user interface. The Chat UI will communicate with the backend via WebSockets
 

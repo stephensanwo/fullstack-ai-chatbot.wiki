@@ -334,7 +334,7 @@ In the code above, we add a new message data to the cache (This message will ult
 
 Next, run `python main.py` a couple of times, changing the human message and id as desired with each run, you should have a full conversation input and output with the model. Open Redis Insight and you should have something similar to this below:
 
-![Conversational Chat](docs/images/conversation-chat.png)
+![Conversational Chat](https://github.com/stephensanwo/fullstack-ai-chatbot/blob/master/docs/images/conversation-chat.png)
 
 ### Stream Consumer and real-time data pull from the message queue
 
@@ -646,7 +646,7 @@ Now, when we send a GET request to the `/refresh_token` endpoint with any token,
 
 Finally, we will test the chat system by creating multiple chat sessions in Postman, connecting multiple clients in Postman, and chatting with the bot on the clients. lastly, we will try to get the chat history for the clients and hopefully get a proper response.
 
-![Video](docs/images/chat.mov)
+![Video](https://github.com/stephensanwo/fullstack-ai-chatbot/blob/master/docs/images/chat.mov)
 
 ### Recap
 
