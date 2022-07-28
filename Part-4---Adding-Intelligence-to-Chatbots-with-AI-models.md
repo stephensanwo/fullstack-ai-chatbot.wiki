@@ -688,7 +688,7 @@ If the token has not timed out, the data will be sent to the user. Or it'll send
 Finally, we will test the chat system by creating multiple chat sessions in Postman, connecting multiple clients in Postman, and chatting with the bot on the clients.
 Lastly, we will try to get the chat history for the clients and hopefully get a proper response.
 
-![Video](https://github.com/stephensanwo/fullstack-ai-chatbot/blob/master/docs/images/chat.mov)
+![Video](https://github.com/stephensanwo/fullstack-ai-chatbot/blob/master/docs/images/chat-static.png)
 
 ## Recap
 
