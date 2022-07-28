@@ -1,24 +1,26 @@
-## Part 2 - Building the Chat Server with Python, FastAPI and WebSockets
+## Part 2 - How to Build a Chat Server with Python, FastAPI and WebSockets <a name="how-to-build-a-chat-server-with-python-fastapi-and-websockets"></a>
 
 In this section, we will build the chat server using FastAPI to communicate with the user. We will use WebSockets to ensure bi-directional communication between the client and server so that we can send responses to the user in real-time.
 
-### Setting up the Python Environment
+### How to Set Up the Python Environment <a name="how-to-set-up-the-python-environment"></a>
 
-To start our server, we need to set up our python environment. Open the project folder within vscode, and open up the terminal.
+To start our server, we need to set up our Python environment. Open the project folder within VS Code, and open up the terminal.
 
-From the project root, cd into the server directory and run `python3.8 -m venv env`. This will create a [**virtual environment**](https://blog.stephensanwo.dev/virtual-environments-in-python) for our python project, which will be named `env`. To activate the virtual environment, run `source env/bin/activate`
+From the project root, cd into the server directory and run `python3.8 -m venv env`. This will create a [**virtual environment**](https://blog.stephensanwo.dev/virtual-environments-in-python) for our Python project, which will be named `env`. To activate the virtual environment, run `source env/bin/activate`
 
-Next, install a couple of libraries in our python environment.
+Next, install a couple of libraries in your Python environment.
 
 ```bash
 pip install fastapi uuid uvicorn gunicorn WebSockets python-dotenv aioredis
 ```
 
-Next create an environment file, by running `touch .env` in the terminal. We will define our app variables and secret variables within the `.env` file. Add your app environment variable and set it to "development" like so `export APP_ENV=development`. Next, we will set up a development server with a FastAPI server.
+Next create an environment file by running `touch .env` in the terminal. We will define our app variables and secret variables within the `.env` file.
 
-### FastAPI Server Setup
+Add your app environment variable and set it to "development" like so: `export APP_ENV=development`. Next, we will set up a development server with a FastAPI server.
 
-At the root of the server directory, create a new file named `main.py` then paste the code below for the development sever
+### FastAPI Server Setup <a name="fastapi-server-setup"></a>
+
+At the root of the server directory, create a new file named `main.py` then paste the code below for the development sever:
 
 ```py
 from fastapi import FastAPI, Request
@@ -44,17 +46,21 @@ if __name__ == "__main__":
 
 ```
 
-First we `import FastAPI` and initialize it as `api`, then we `import load_dotenv` from the `python-dotenv` library, and initialize it to load the variables from the `.env` file,
+First we `import FastAPI` and initialize it as `api`. Then we `import load_dotenv` from the `python-dotenv` library, and initialize it to load the variables from the `.env` file,
 
-Further, we create a simple test route to test the API. The test route will return a simple JSON response that tells us the API is online. Lastly, we set up the development server, by using `uvicorn.run` and providing the required arguments. The API will run on port `3500`
+Then we create a simple test route to test the API. The test route will return a simple JSON response that tells us the API is online.
 
-Finally, run the server in the terminal with `python main.py`, once you see `Application startup complete` in the terminal, navigate to the URL [http://localhost:3500/test](http://localhost:3500/test) on your browser, and you should get a web page like this:
+Lastly, we set up the development server by using `uvicorn.run` and providing the required arguments. The API will run on port `3500`.
+
+Finally, run the server in the terminal with `python main.py`. Once you see `Application startup complete` in the terminal, navigate to the URL [http://localhost:3500/test](http://localhost:3500/test) on your browser, and you should get a web page like this:
 
 ![Test page](https://github.com/stephensanwo/fullstack-ai-chatbot/blob/master/docs/images/test-page.png)
 
-### Adding routes to the API
+### How to Add Routes to the API <a name="how-to-add-routes-to-the-api"></a>
 
-In the next section, we will add routes to our API. Create a new folder named `src`, this is the directory where we all our API code will live. Create a subfolder named `routes`, cd into the folder, create a new file named `chat.py` then add the code below:
+In this section, we will add routes to our API. Create a new folder named `src`. This is the directory where all our API code will live.
+
+Create a subfolder named `routes`, cd into the folder, create a new file named `chat.py` and then add the code below:
 
 ```py
 import os
@@ -92,18 +98,20 @@ async def websocket_endpoint(websocket: WebSocket = WebSocket):
 
 We created three endpoints:
 
-- `/token` will be used to issue the user a session token, for access to the chat session. Since the chat app will be open publicly, we do not want to worry about authentication, keeping it simple, but we still need a way to identify each unique user session.
-- `/refresh_token` will get the session history for the user, if the connection is lost, as long as the token is still active, and not expired.
+- `/token` will issue the user a session token for access to the chat session. Since the chat app will be open publicly, we do not want to worry about authentication and just keep it simple – but we still need a way to identify each unique user session.
+- `/refresh_token` will get the session history for the user if the connection is lost, as long as the token is still active and not expired.
 - `/chat` will open a WebSocket to send messages between the client and server.
 
-Next, connect the chat route to our main api, first we need to `import chat from src.chat` within our `main.py` file, then we will include the router by literally calling an `include_router` method on the initialized `FastAPI` class and passing chat as the argument. Update your `api.py` code as shown below:
+Next, connect the chat route to our main API. First we need to `import chat from src.routes.chat` within our `main.py` file. Then we will include the router by literally calling an `include_router` method on the initialized `FastAPI` class and passing chat as the argument.
+
+Update your `api.py` code as shown below:
 
 ```python
 from fastapi import FastAPI, Request
 import uvicorn
 import os
 from dotenv import load_dotenv
-from routes.chat import chat
+from src.routes.chat import chat
 
 load_dotenv()
 
@@ -125,9 +133,11 @@ if __name__ == "__main__":
 
 ```
 
-### Generate a chat session token with UUID
+### How to Generate a Chat Session Token with UUID <a name="how-to-generate-a-chat-session-token-with-uuid"></a>
 
-To generate a user token we will use `uuid4` to create dynamic routes for our chat endpoint. Since this is a publicly available endpoint, we won't need to go into details about JWTs, and authentication. If you didn't install `uuid` initially, run `pip install uuid`. Next in chat.py, import uuid, and update the `/token` route with the code below:
+To generate a user token we will use `uuid4` to create dynamic routes for our chat endpoint. Since this is a publicly available endpoint, we won't need to go into details about JWTs and authentication.
+
+If you didn't install `uuid` initially, run `pip install uuid`. Next in chat.py, import UUID, and update the `/token` route with the code below:
 
 ```py
 
@@ -153,17 +163,23 @@ async def token_generator(name: str, request: Request):
 
 ```
 
-In the code above, the client provides their name, which is required, we do a quick check to ensure that the name field is not empty, then generate a token using uuid4. The session data is a simple dictionary for the name and token, ultimately we will need to persist this session data and set a timeout, but for now, we just return it to the client.
+In the code above, the client provides their name, which is required. We do a quick check to ensure that the name field is not empty, then generate a token using uuid4.
 
-### Testing the API with Postman
+The session data is a simple dictionary for the name and token. Ultimately we will need to persist this session data and set a timeout, but for now we just return it to the client.
 
-Because we will be testing a WebSocket endpoint, we need to use a tool like [Postman](https://www.postman.com) that allows this, as the default swagger docs on FastAPI does not support WebSockets. In postman, create a collection for your development environment and send a POST request to `localhost:3500/token` specifying the name as a query parameter and passing it a value. You should get a response as shown below
+### How to Test the API with Postman <a name="how-to-test-the-api-with-postman"></a>
+
+Because we will be testing a WebSocket endpoint, we need to use a tool like [Postman](https://www.postman.com) that allows this (as the default swagger docs on FastAPI does not support WebSockets).
+
+In Postman, create a collection for your development environment and send a POST request to `localhost:3500/token` specifying the name as a query parameter and passing it a value. You should get a response as shown below:
 
 ![token-generator-postman](https://github.com/stephensanwo/fullstack-ai-chatbot/blob/master/docs/images/token-generator-postman.png)
 
-### Websockets and Connection Manager
+### Websockets and Connection Manager <a name="websockets-and-connection-manager"></a>
 
-In the src root, create a new folder named `socket`, and add a file named `connection.py`. In this file, we will define the class that controls the connections to our WebSockets, and all the helper methods to connect and disconnect. in `connection.py` add the code below:
+In the src root, create a new folder named `socket` and add a file named `connection.py`. In this file, we will define the class that controls the connections to our WebSockets, and all the helper methods to connect and disconnect.
+
+In `connection.py` add the code below:
 
 ```py
 
@@ -185,9 +201,15 @@ class ConnectionManager:
 
 ```
 
-The `ConnectionManager` class is initialized with an `active_connections` attribute that is a list of active connections. Then the asynchronous `connect` method will accept a `WebSocket`, and add it to the list of active connections, while the `disconnect` method will remove the `Websocket` from the list of active connections. Lastly, the `send_personal_message` method will take in a message and the `Websocket` we want to send the message to and asynchronously send the message.
+The `ConnectionManager` class is initialized with an `active_connections` attribute that is a list of active connections.
 
-WebSocket is a very broad topic and we only scraped the surface here. This should however be sufficient to create multiple connections and handle messages to those connections asynchronously. Read more about [FastAPI Websockets](https://fastapi.tiangolo.com/advanced/websockets/?h=depends#using-depends-and-others) and [Sockets Programming](https://realpython.com/python-sockets/)
+Then the asynchronous `connect` method will accept a `WebSocket` and add it to the list of active connections, while the `disconnect` method will remove the `Websocket` from the list of active connections.
+
+Lastly, the `send_personal_message` method will take in a message and the `Websocket` we want to send the message to and asynchronously send the message.
+
+WebSockets are a very broad topic and we only scraped the surface here. This should however be sufficient to create multiple connections and handle messages to those connections asynchronously.
+
+You can read more about [FastAPI Websockets](https://fastapi.tiangolo.com/advanced/websockets/?h=depends#using-depends-and-others) and [Sockets Programming](https://realpython.com/python-sockets/).
 
 To use the `ConnectionManager`, import and initialize it within the `src.routes.chat.py`, and update the `/chat` WebSocket route with the code below:
 
@@ -210,15 +232,25 @@ async def websocket_endpoint(websocket: WebSocket):
 
 ```
 
-In the `websocket_endpoint` function, which takes a WebSocket, we add the new websocket to the connection manager and run a `while True` loop, to ensure that the socket stays open, except the socket gets disconnected. While the connection is open, we receive any messages sent by the client with `websocket.receive_test()` and print it to the terminal for now. Then we send a hard-coded response back to the client for now. Ultimately the message received from the clients will be sent to AI Model, and the response sent back to the client will be the response from the AI Model.
+In the `websocket_endpoint` function, which takes a WebSocket, we add the new websocket to the connection manager and run a `while True` loop, to ensure that the socket stays open. Except when the socket gets disconnected.
 
-In postman, we can test this endpoint by creating a new WebSocket request, and connecting to the WebSocket endpoint `localhost:3500/chat`. When you click connect, the Messages pane will show that the API client is connected to the URL, and a socket is open. To test this, send a message "Hello Bot" to the chat server, and you should get an immediate test response "Response: Simulating response from the GPT service" as shown below:
+While the connection is open, we receive any messages sent by the client with `websocket.receive_test()` and print them to the terminal for now.
+
+Then we send a hard-coded response back to the client for now. Ultimately the message received from the clients will be sent to the AI Model, and the response sent back to the client will be the response from the AI Model.
+
+In Postman, we can test this endpoint by creating a new WebSocket request, and connecting to the WebSocket endpoint `localhost:3500/chat`.
+
+When you click connect, the Messages pane will show that the API client is connected to the URL, and a socket is open.
+
+To test this, send a message "Hello Bot" to the chat server, and you should get an immediate test response "Response: Simulating response from the GPT service" as shown below:
 
 ![Chat Server in Postman](https://github.com/stephensanwo/fullstack-ai-chatbot/blob/master/docs/images/postman-chat-test.png)
 
-### Dependency Injection in FastAPI
+### Dependency Injection in FastAPI <a name="dependency-injection-in-fastapi"></a>
 
-To be able to distinguish between two different client sessions, and limit the chat sessions, we will use a timed token, passed as a query parameter to the WebSocket connection. In the socket folder, create a file named `utils.py` then add the code below:
+To be able to distinguish between two different client sessions and limit the chat sessions, we will use a timed token, passed as a query parameter to the WebSocket connection.
+
+In the socket folder, create a file named `utils.py` then add the code below:
 
 ```py
 from fastapi import WebSocket, status, Query
@@ -236,9 +268,13 @@ async def get_token(
 
 ```
 
-The get_token function receives a WebSocket and token, then checks if the token is None or null. if this is the case, the function returns a policy violation status and if available, the function just returns the token. We will ultimately extend this function later with additional token validation.
+The get_token function receives a WebSocket and token, then checks if the token is None or null.
 
-To consume this function, we inject it into the `/chat` route. FastAPI provides a Depends class to easily inject dependencies, so we don't have to tinker with decorators. Update the `/chat` route to the following:
+If this is the case, the function returns a policy violation status and if available, the function just returns the token. We will ultimately extend this function later with additional token validation.
+
+To consume this function, we inject it into the `/chat` route. FastAPI provides a Depends class to easily inject dependencies, so we don't have to tinker with decorators.
+
+Update the `/chat` route to the following:
 
 ```py
 from ..socket.utils import get_token
@@ -256,11 +292,11 @@ async def websocket_endpoint(websocket: WebSocket, token: str = Depends(get_toke
         manager.disconnect(websocket)
 ```
 
-Now when you try to connect to the `/chat` endpoint is postman, you will get a 403 error. Provide a token as query parameter and provide any value to the token, for now, then you should be able to connect like before, only now the connection requires a token.
+Now when you try to connect to the `/chat` endpoint in Postman, you will get a 403 error. Provide a token as query parameter and provide any value to the token, for now. Then you should be able to connect like before, only now the connection requires a token.
 
 ![Chat Server with Token Postman](https://github.com/stephensanwo/fullstack-ai-chatbot/blob/master/docs/images/postman-chat-test-token.png)
 
-Congratulations on getting this far! your `chat.py` file should now look like this
+Congratulations on getting this far! Your `chat.py` file should now look like this:
 
 ```py
 import os
@@ -319,4 +355,4 @@ async def websocket_endpoint(websocket: WebSocket, token: str = Depends(get_toke
         manager.disconnect(websocket)
 ```
 
-In the next part of this series, we will focus on handling the state of our application and passing data between client and server.
+In the next part of this tutorial, we will focus on handling the state of our application and passing data between client and server.
