@@ -2,7 +2,7 @@
 
 In this section, we will build the chat server using FastAPI to communicate with the user. We will use WebSockets to ensure bi-directional communication between the client and server so that we can send responses to the user in real-time.
 
-### How to Set Up the Python Environment <a name="how-to-set-up-the-python-environment"></a>
+### How to Set Up the Python Environment
 
 To start our server, we need to set up our Python environment. Open the project folder within VS Code, and open up the terminal.
 
@@ -18,7 +18,7 @@ Next create an environment file by running `touch .env` in the terminal. We will
 
 Add your app environment variable and set it to "development" like so: `export APP_ENV=development`. Next, we will set up a development server with a FastAPI server.
 
-### FastAPI Server Setup <a name="fastapi-server-setup"></a>
+### FastAPI Server Setup
 
 At the root of the server directory, create a new file named `main.py` then paste the code below for the development sever:
 
@@ -56,7 +56,7 @@ Finally, run the server in the terminal with `python main.py`. Once you see `App
 
 ![Test page](https://github.com/stephensanwo/fullstack-ai-chatbot/blob/master/docs/images/test-page.png)
 
-### How to Add Routes to the API <a name="how-to-add-routes-to-the-api"></a>
+### How to Add Routes to the API
 
 In this section, we will add routes to our API. Create a new folder named `src`. This is the directory where all our API code will live.
 
@@ -133,7 +133,7 @@ if __name__ == "__main__":
 
 ```
 
-### How to Generate a Chat Session Token with UUID <a name="how-to-generate-a-chat-session-token-with-uuid"></a>
+### How to Generate a Chat Session Token with UUID
 
 To generate a user token we will use `uuid4` to create dynamic routes for our chat endpoint. Since this is a publicly available endpoint, we won't need to go into details about JWTs and authentication.
 
@@ -167,7 +167,7 @@ In the code above, the client provides their name, which is required. We do a qu
 
 The session data is a simple dictionary for the name and token. Ultimately we will need to persist this session data and set a timeout, but for now we just return it to the client.
 
-### How to Test the API with Postman <a name="how-to-test-the-api-with-postman"></a>
+### How to Test the API with Postman
 
 Because we will be testing a WebSocket endpoint, we need to use a tool like [Postman](https://www.postman.com) that allows this (as the default swagger docs on FastAPI does not support WebSockets).
 
@@ -246,7 +246,7 @@ To test this, send a message "Hello Bot" to the chat server, and you should get 
 
 ![Chat Server in Postman](https://github.com/stephensanwo/fullstack-ai-chatbot/blob/master/docs/images/postman-chat-test.png)
 
-### Dependency Injection in FastAPI <a name="dependency-injection-in-fastapi"></a>
+### Dependency Injection in FastAPI
 
 To be able to distinguish between two different client sessions and limit the chat sessions, we will use a timed token, passed as a query parameter to the WebSocket connection.
 
